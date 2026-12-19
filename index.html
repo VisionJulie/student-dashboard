@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027년 1월 타우랑가 관리형 학생 입국 대시보드</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-header: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-text: #115e59;
+      --accent-hover: #0d9488;
+      --focus-ring: #0d9488;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+
+      /* Badge palette */
+      --badge-tgc-bg: #e0f2fe;
+      --badge-tgc-fg: #0369a1;
+      --badge-kings-bg: #e0e7ff;
+      --badge-kings-fg: #3730a3;
+      --badge-bc-bg: #fef3c7;
+      --badge-bc-fg: #92400e;
+      --badge-aquinas-bg: #dcfce7;
+      --badge-aquinas-fg: #166534;
+      --badge-ois-bg: #fce7f3;
+      --badge-ois-fg: #9d174d;
+      --badge-return-bg: #e2e8f0;
+      --badge-return-fg: #334155;
+      --badge-dropoff-bg: #f3e8ff;
+      --badge-dropoff-fg: #6b21a8;
+      --badge-pending-bg: #f1f5f9;
+      --badge-pending-fg: #475569;
+      --note-bg: #f0fdfa;
+      --note-border: #99f6e4;
+      --note-fg: #134e4a;
+      --weekend-fg: #b91c1c;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-subtle: #162032;
+        --surface-header: #1e293b;
+        --border: #263244;
+        --border-strong: #3b4b63;
+        --text: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent: #2dd4bf;
+        --accent-soft: #134e4a;
+        --accent-text: #99f6e4;
+        --accent-hover: #5eead4;
+        --focus-ring: #2dd4bf;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
+
+        --badge-tgc-bg: #0c4a6e;
+        --badge-tgc-fg: #bae6fd;
+        --badge-kings-bg: #312e81;
+        --badge-kings-fg: #c7d2fe;
+        --badge-bc-bg: #78350f;
+        --badge-bc-fg: #fde68a;
+        --badge-aquinas-bg: #14532d;
+        --badge-aquinas-fg: #bbf7d0;
+        --badge-ois-bg: #831843;
+        --badge-ois-fg: #fbcfe8;
+        --badge-return-bg: #334155;
+        --badge-return-fg: #e2e8f0;
+        --badge-dropoff-bg: #581c87;
+        --badge-dropoff-fg: #e9d5ff;
+        --badge-pending-bg: #1e293b;
+        --badge-pending-fg: #cbd5e1;
+        --note-bg: #0f2a2a;
+        --note-border: #115e59;
+        --note-fg: #ccfbf1;
+        --weekend-fg: #fca5a5;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvb;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      inline-size: 100%;
+      max-inline-size: 1080px;
+      margin-inline: auto;
+      padding-block: clamp(1.25rem, 3vw, 2.5rem);
+      padding-inline: clamp(1rem, 3vw, 1.75rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      align-self: flex-start;
+      padding-block: 0.2rem;
+      padding-inline: 0.65rem;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .eyebrow svg {
+      display: block;
+      inline-size: 0.9rem;
+      block-size: 0.9rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .date-range-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding-block: 0.45rem;
+      padding-inline: 0.85rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .date-range-pill svg {
+      display: block;
+      inline-size: 1rem;
+      block-size: 1rem;
+      color: var(--accent);
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem 1.3rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      container-type: inline-size;
+    }
+
+    .stat-card header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .stat-label {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stat-icon {
+      inline-size: 2rem;
+      block-size: 2rem;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background-color: var(--surface-header);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .stat-icon svg {
+      display: block;
+      inline-size: 1.1rem;
+      block-size: 1.1rem;
+    }
+
+    .stat-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+
+    .stat-value {
+      margin: 0;
+      font-size: clamp(1.75rem, 4vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-unit {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .placeholder-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding-block: 0.15rem;
+      padding-inline: 0.5rem;
+      border-radius: 999px;
+      background-color: var(--badge-return-bg);
+      color: var(--badge-return-fg);
+    }
+
+    .stat-meta {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Filter Toolbar */
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: clip;
+    }
+
+    .toolbar {
+      padding: 1rem 1.25rem;
+      border-block-end: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.85rem;
+      background-color: var(--surface);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-inline-size: 0;
+    }
+
+    .field-search {
+      flex: 1 1 220px;
+    }
+
+    .field-select {
+      flex: 0 1 220px;
+      min-inline-size: 170px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .control {
+      inline-size: 100%;
+      block-size: 2.5rem;
+      padding-inline: 0.85rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .control:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 1px;
+      border-color: var(--focus-ring);
+    }
+
+    .search-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-wrapper svg {
+      position: absolute;
+      inset-inline-start: 0.75rem;
+      inline-size: 1rem;
+      block-size: 1rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-wrapper input {
+      padding-inline-start: 2.25rem;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-inline-start: auto;
+      block-size: 2.5rem;
+    }
+
+    .result-count {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .result-count strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn-reset {
+      block-size: 2.25rem;
+      padding-inline: 0.8rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-reset:hover:not(:disabled) {
+      background-color: var(--surface-header);
+      color: var(--text);
+    }
+
+    .btn-reset:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-reset:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Responsive Grouped Table */
+    .table-wrapper {
+      overflow-x: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: -2px;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: start;
+      --label-name: "이름";
+      --label-school: "학교 / 구분";
+      --label-type: "유형";
+      --label-note: "비고";
+    }
+
+    caption {
+      text-align: start;
+      padding: 0;
+    }
+
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background-color: var(--surface-header);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding-block: 0.7rem;
+      padding-inline: 1.25rem;
+      border-block-end: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .col-name { inline-size: 22%; }
+    .col-school { inline-size: 24%; }
+    .col-type { inline-size: 16%; }
+    .col-note { inline-size: 38%; }
+
+    tbody tr.date-group-row th {
+      background-color: var(--surface-subtle);
+      border-block-start: 1px solid var(--border);
+      border-block-end: 1px solid var(--border);
+      padding-block: 0.6rem;
+      padding-inline: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    tbody:first-of-type tr.date-group-row th {
+      border-block-start: 0;
+    }
+
+    .date-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .date-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-weekday {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .date-weekday.is-weekend {
+      color: var(--weekend-fg);
+    }
+
+    .date-count {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding-block: 0.12rem;
+      padding-inline: 0.55rem;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr.student-row th,
+    tbody tr.student-row td {
+      padding-block: 0.78rem;
+      padding-inline: 1.25rem;
+      border-block-end: 1px solid var(--border);
+      vertical-align: middle;
+      background-color: var(--surface);
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr.student-row:hover th,
+    tbody tr.student-row:hover td {
+      background-color: var(--surface-subtle);
+    }
+
+    tbody:last-of-type tr.student-row:last-child th,
+    tbody:last-of-type tr.student-row:last-child td {
+      border-block-end: 0;
+    }
+
+    tbody tr.student-row th {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding-block: 0.2rem;
+      padding-inline: 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .badge-tgc { background-color: var(--badge-tgc-bg); color: var(--badge-tgc-fg); }
+    .badge-kings { background-color: var(--badge-kings-bg); color: var(--badge-kings-fg); }
+    .badge-bc { background-color: var(--badge-bc-bg); color: var(--badge-bc-fg); }
+    .badge-aquinas { background-color: var(--badge-aquinas-bg); color: var(--badge-aquinas-fg); }
+    .badge-ois { background-color: var(--badge-ois-bg); color: var(--badge-ois-fg); }
+    .badge-return { background-color: var(--badge-return-bg); color: var(--badge-return-fg); }
+    .badge-dropoff { background-color: var(--badge-dropoff-bg); color: var(--badge-dropoff-fg); }
+    .badge-pending { background-color: var(--badge-pending-bg); color: var(--badge-pending-fg); }
+
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .type-dot {
+      inline-size: 0.45rem;
+      block-size: 0.45rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-new { background-color: #0d9488; }
+    .dot-return { background-color: #64748b; }
+    .dot-dropoff { background-color: #9333ea; }
+    .dot-pending { background-color: #d97706; }
+
+    .note-text {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .note-muted {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin: 0.4rem 0 0;
+      font-size: 0.9rem;
+    }
+
+    /* Stacked layout for narrow containers */
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr.date-group-row th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        padding-inline: 1rem;
+      }
+
+      tbody tr.student-row {
+        padding-block: 0.75rem;
+        padding-inline: 1rem;
+        border-block-end: 1px solid var(--border);
+        background-color: var(--surface);
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      tbody:last-of-type tr.student-row:last-child {
+        border-block-end: 0;
+      }
+
+      tbody tr.student-row th,
+      tbody tr.student-row td {
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+      }
+
+      tbody tr.student-row:hover th,
+      tbody tr.student-row:hover td {
+        background-color: transparent;
+      }
+
+      tbody tr.student-row th {
+        font-size: 1rem;
+        margin-block-end: 0.15rem;
+      }
+
+      tbody tr.student-row td {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.86rem;
+      }
+
+      tbody tr.student-row td::before {
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        min-inline-size: 4.5rem;
+        flex-shrink: 0;
+      }
+
+      tbody tr.student-row td:nth-child(2)::before { content: var(--label-school); }
+      tbody tr.student-row td:nth-child(3)::before { content: var(--label-type); }
+      tbody tr.student-row td:nth-child(4)::before { content: var(--label-note); }
+
+      tbody tr.student-row td.is-empty-note {
+        display: none;
+      }
+    }
+
+    /* Orientation Note Section */
+    .note-section {
+      background-color: var(--note-bg);
+      border: 1px solid var(--note-border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.25rem;
+      color: var(--note-fg);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .note-heading {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .note-heading svg {
+      display: block;
+      inline-size: 1.1rem;
+      block-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .orientation-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.6rem 1.5rem;
+      font-size: 0.88rem;
+    }
+
+    .orientation-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .orientation-date {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding-block: 0.1rem;
+      padding-inline: 0.5rem;
+      border-radius: 6px;
+      background-color: var(--surface);
+      color: var(--accent-text);
+      border: 1px solid var(--note-border);
+      font-size: 0.8rem;
+    }
+
+    .page-footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      padding-block-end: 0.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .toolbar-actions {
+        inline-size: 100%;
+        justify-content: space-between;
+        margin-inline-start: 0;
+      }
+
+      .field-select {
+        flex: 1 1 160px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div class="header-title-group">
+        <span class="eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          타우랑가, 뉴질랜드 (Tauranga, NZ)
+        </span>
+        <h1>2027년 1월 관리형 학생 입국 대시보드</h1>
+        <p class="subtitle">신규 입국, 기존학생 복귀 및 홈스테이 드롭오프 일정 요약</p>
+      </div>
+      <div class="date-range-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span id="date-range-label">2027.01.17 – 2027.01.30</span>
+      </div>
+    </header>
+
+    <section aria-label="입국 현황 요약" class="summary-grid">
+      <article class="stat-card">
+        <header>
+          <h2 class="stat-label">총 입국 · 복귀 인원</h2>
+          <span class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </span>
+        </header>
+        <div class="stat-value-row">
+          <p class="stat-value" id="stat-total">0</p>
+          <span class="stat-unit">명</span>
+        </div>
+        <p class="stat-meta" id="stat-total-breakdown">집계 중…</p>
+      </article>
+
+      <article class="stat-card">
+        <header>
+          <h2 class="stat-label">이번 주 예정</h2>
+          <span class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </span>
+        </header>
+        <div class="stat-value-row">
+          <p class="stat-value" id="stat-week">—</p>
+          <span class="placeholder-tag">예정 (Placeholder)</span>
+        </div>
+        <p class="stat-meta">주차 기준일 도래 시 자동 집계 예정</p>
+      </article>
+
+      <article class="stat-card">
+        <header>
+          <h2 class="stat-label">배정 학교 수</h2>
+          <span class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+          </span>
+        </header>
+        <div class="stat-value-row">
+          <p class="stat-value" id="stat-schools">0</p>
+          <span class="stat-unit">개교</span>
+        </div>
+        <p class="stat-meta" id="stat-schools-list">집계 중…</p>
+      </article>
+    </section>
+
+    <main class="panel">
+      <form class="toolbar" id="filter-form" role="search" aria-label="학생 검색 및 학교 필터">
+        <div class="field field-search">
+          <label for="search-input">이름 검색</label>
+          <div class="search-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="control"
+              placeholder="학생 이름 입력 (예: 김아현, Simon)"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div class="field field-select">
+          <label for="school-filter">학교 / 구분 필터</label>
+          <select id="school-filter" class="control">
+            <option value="all">전체 보기</option>
+          </select>
+        </div>
+
+        <div class="toolbar-actions">
+          <span class="result-count" id="result-count" aria-live="polite">표시 중: <strong>0</strong>명</span>
+          <button type="button" class="btn-reset" id="reset-btn" disabled>초기화</button>
+        </div>
+      </form>
+
+      <div tabindex="0" role="region" aria-labelledby="arrival-table-caption" class="table-wrapper">
+        <table id="arrival-table">
+          <caption id="arrival-table-caption" class="visually-hidden">2027년 1월 날짜별 학생 입국 및 복귀 일정표</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="col-name">이름</th>
+              <th scope="col" class="col-school">학교 / 구분</th>
+              <th scope="col" class="col-type">유형</th>
+              <th scope="col" class="col-note">비고</th>
+            </tr>
+          </thead>
+        </table>
+        <div class="empty-state" id="empty-state" hidden>
+          <strong>조건에 맞는 학생이 없습니다.</strong>
+          <p>검색어 또는 학교 필터를 변경하거나 초기화해 보세요.</p>
+        </div>
+      </div>
+    </main>
+
+    <aside class="note-section" aria-labelledby="orientation-heading">
+      <h2 class="note-heading" id="orientation-heading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        오리엔테이션 안내
+      </h2>
+      <ul class="orientation-list">
+        <li class="orientation-item">
+          <span class="orientation-date">1/28 (목)</span>
+          <span>Greenpark · BC Junior · TGC · Aquinas</span>
+        </li>
+        <li class="orientation-item">
+          <span class="orientation-date">1/29 (금)</span>
+          <span>Matua · Mangatapu · Otumoetai Intermediate · BC Senior</span>
+        </li>
+      </ul>
+    </aside>
+
+    <footer class="page-footer">
+      Tauranga, NZ Managed Students Arrival Schedule · January 2027
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const arrivals = [
+        { date: '2027-01-17', name: '정서하', school: '', type: 'return', label: '복귀', note: '기존학생 복귀' },
+
+        { date: '2027-01-18', name: '유창욱', school: '', type: 'return', label: '복귀', note: '' },
+
+        { date: '2027-01-19', name: '장희윤', school: 'Kings College', type: 'new', label: '입국', note: '' },
+        { date: '2027-01-19', name: '박서연', school: 'Kings College', type: 'new', label: '입국', note: '' },
+        { date: '2027-01-19', name: '김린오', school: '', type: 'return', label: '복귀', note: '' },
+
+        { date: '2027-01-20', name: '구현지', school: 'TGC', type: 'new', label: '입국', note: '' },
+        { date: '2027-01-20', name: '김주영', school: '', type: 'return', label: '복귀', note: '' },
+
+        { date: '2027-01-21', name: '아우라', school: 'Aquinas', type: 'new', label: '입국', note: '' },
+        { date: '2027-01-21', name: '전서연', school: '', type: 'return', label: '복귀', note: '' },
+        { date: '2027-01-21', name: '디아', school: '', type: 'return', label: '복귀', note: '' },
+
+        { date: '2027-01-22', name: '하유승', school: 'TGC', type: 'new', label: '입국', note: '' },
+        { date: '2027-01-22', name: '김형규', school: '', type: 'return', label: '복귀', note: '' },
+
+        { date: '2027-01-23', name: '여민후', school: '', type: 'pending', label: '입국 (학교 미기재)', note: '' },
+        { date: '2027-01-23', name: '송도윤', school: '', type: 'pending', label: '입국 (학교 미기재)', note: '' },
+        { date: '2027-01-23', name: '진한준', school: '', type: 'return', label: '복귀', note: '' },
+
+        { date: '2027-01-24', name: '김민성', school: 'BC', type: 'new', label: '입국', note: '오클랜드 도착 09:55' },
+
+        { date: '2027-01-25', name: '김아현', school: 'TGC', type: 'new', label: '입국', note: '' },
+        { date: '2027-01-25', name: '손아연', school: 'TGC', type: 'new', label: '입국', note: '' },
+        { date: '2027-01-25', name: '이시안', school: 'OIS', type: 'new', label: '입국', note: '' },
+        { date: '2027-01-25', name: '이수아', school: 'BC', type: 'new', label: '입국', note: '' },
+        { date: '2027-01-25', name: '안윤재', school: 'Kings College', type: 'new', label: '입국', note: '' },
+
+        { date: '2027-01-26', name: '송라원', school: 'Aquinas', type: 'new', label: '입국', note: '' },
+
+        { date: '2027-01-27', name: '김서준', school: '', type: 'pending', label: '입국 (학교 미기재)', note: '' },
+        { date: '2027-01-27', name: '임재인', school: '', type: 'pending', label: '입국 (학교 미기재)', note: '' },
+        { date: '2027-01-27', name: '석예주', school: '', type: 'return', label: '복귀', note: '' },
+
+        { date: '2027-01-28', name: '박지현', school: '', type: 'return', label: '복귀', note: '' },
+
+        { date: '2027-01-29', name: '민채아', school: 'OIS', type: 'new', label: '입국', note: '' },
+
+        { date: '2027-01-30', name: '박지원', school: '', type: 'return', label: '복귀', note: '' },
+        { date: '2027-01-30', name: '함태영', school: '', type: 'return', label: '복귀', note: '' },
+        { date: '2027-01-30', name: 'Simon Kang', school: '', type: 'dropoff', label: '홈스테이 드롭오프', note: 'Pawson 가족 (시간 미정)' }
+      ];
+
+      const schoolBadgeMap = {
+        'TGC': 'badge-tgc',
+        'Kings College': 'badge-kings',
+        'BC': 'badge-bc',
+        'Aquinas': 'badge-aquinas',
+        'OIS': 'badge-ois'
+      };
+
+      const filterForm = document.getElementById('filter-form');
+      const searchInput = document.getElementById('search-input');
+      const schoolFilter = document.getElementById('school-filter');
+      const resetBtn = document.getElementById('reset-btn');
+      const resultCount = document.getElementById('result-count');
+      const table = document.getElementById('arrival-table');
+      const emptyState = document.getElementById('empty-state');
+
+      const statTotal = document.getElementById('stat-total');
+      const statTotalBreakdown = document.getElementById('stat-total-breakdown');
+      const statSchools = document.getElementById('stat-schools');
+      const statSchoolsList = document.getElementById('stat-schools-list');
+      const dateRangeLabel = document.getElementById('date-range-label');
+
+      const weekdayFormatter = new Intl.DateTimeFormat('ko-KR', {
+        weekday: 'short',
+        timeZone: 'UTC'
+      });
+
+      function formatDateHeading(isoDate) {
+        const parts = isoDate.split('-');
+        const year = Number(parts[0]);
+        const month = Number(parts[1]);
+        const day = Number(parts[2]);
+        const utcDate = new Date(Date.UTC(year, month - 1, day));
+        const weekday = weekdayFormatter.format(utcDate);
+        const dayOfWeek = utcDate.getUTCDay();
+        return {
+          text: year + '년 ' + month + '월 ' + day + '일',
+          weekday: '(' + weekday + ')',
+          isWeekend: dayOfWeek === 0 || dayOfWeek === 6
+        };
+      }
+
+      function populateSummaryAndFilters() {
+        const schoolCounts = new Map();
+        let newCount = 0;
+        let pendingCount = 0;
+        let returnCount = 0;
+        let dropoffCount = 0;
+
+        for (const item of arrivals) {
+          if (item.school) {
+            schoolCounts.set(item.school, (schoolCounts.get(item.school) || 0) + 1);
+          }
+          if (item.type === 'new') newCount += 1;
+          else if (item.type === 'pending') pendingCount += 1;
+          else if (item.type === 'return') returnCount += 1;
+          else if (item.type === 'dropoff') dropoffCount += 1;
+        }
+
+        const uniqueSchools = Array.from(schoolCounts.keys()).sort((a, b) => a.localeCompare(b, 'en'));
+        const dates = arrivals.map((a) => a.date).sort();
+
+        if (dates.length > 0) {
+          dateRangeLabel.textContent =
+            dates[0].replaceAll('-', '.') + ' – ' + dates[dates.length - 1].replaceAll('-', '.');
+        }
+
+        statTotal.textContent = String(arrivals.length);
+        statTotalBreakdown.textContent =
+          '학교 배정 ' + newCount + ' · 학교 미기재 ' + pendingCount + ' · 복귀 ' + returnCount + ' · 드롭오프 ' + dropoffCount;
+        statSchools.textContent = String(uniqueSchools.length);
+        statSchoolsList.textContent = uniqueSchools.join(', ');
+
+        // Populate school filter options
+        const schoolGroup = document.createElement('optgroup');
+        schoolGroup.label = '배정 학교';
+        for (const school of uniqueSchools) {
+          const opt = document.createElement('option');
+          opt.value = 'school:' + school;
+          opt.textContent = school + ' (' + schoolCounts.get(school) + '명)';
+          schoolGroup.appendChild(opt);
+        }
+        schoolFilter.appendChild(schoolGroup);
+
+        const typeGroup = document.createElement('optgroup');
+        typeGroup.label = '기타 구분';
+        const extras = [
+          { value: 'type:return', label: '기존학생 복귀 (' + returnCount + '명)' },
+          { value: 'type:pending', label: '학교 미기재 (' + pendingCount + '명)' },
+          { value: 'type:dropoff', label: '홈스테이 드롭오프 (' + dropoffCount + '명)' }
+        ];
+        for (const extra of extras) {
+          const opt = document.createElement('option');
+          opt.value = extra.value;
+          opt.textContent = extra.label;
+          typeGroup.appendChild(opt);
+        }
+        schoolFilter.appendChild(typeGroup);
+      }
+
+      function createBadge(item) {
+        const span = document.createElement('span');
+        if (item.school) {
+          span.className = 'badge ' + (schoolBadgeMap[item.school] || 'badge-pending');
+          span.textContent = item.school;
+        } else if (item.type === 'return') {
+          span.className = 'badge badge-return';
+          span.textContent = '복귀';
+        } else if (item.type === 'dropoff') {
+          span.className = 'badge badge-dropoff';
+          span.textContent = '홈스테이 드롭오프';
+        } else {
+          span.className = 'badge badge-pending';
+          span.textContent = '학교 미기재';
+        }
+        return span;
+      }
+
+      function createTypeCell(item) {
+        const wrapper = document.createElement('span');
+        wrapper.className = 'type-pill';
+
+        const dot = document.createElement('span');
+        dot.setAttribute('aria-hidden', 'true');
+        dot.className = 'type-dot dot-' + item.type;
+
+        const text = document.createElement('span');
+        text.textContent = item.label;
+
+        wrapper.appendChild(dot);
+        wrapper.appendChild(text);
+        return wrapper;
+      }
+
+      function render() {
+        const query = searchInput.value.trim().toLowerCase();
+        const filterVal = schoolFilter.value;
+
+        const filtered = arrivals.filter((item) => {
+          if (query) {
+            const haystack = (item.name + ' ' + item.school + ' ' + item.note).toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+          if (filterVal.startsWith('school:')) {
+            return item.school === filterVal.slice('school:'.length);
+          }
+          if (filterVal.startsWith('type:')) {
+            return item.type === filterVal.slice('type:'.length);
+          }
+          return true;
+        });
+
+        // Remove previous tbody elements
+        const existingBodies = table.querySelectorAll('tbody');
+        existingBodies.forEach((tb) => tb.remove());
+
+        const isFiltered = query.length > 0 || filterVal !== 'all';
+        resetBtn.disabled = !isFiltered;
+
+        // Group filtered rows by date
+        const grouped = new Map();
+        for (const item of filtered) {
+          if (!grouped.has(item.date)) {
+            grouped.set(item.date, []);
+          }
+          grouped.get(item.date).push(item);
+        }
+
+        const dateCount = grouped.size;
+        resultCount.textContent = '';
+        resultCount.append('표시 중: ');
+        const strongCount = document.createElement('strong');
+        strongCount.textContent = String(filtered.length);
+        resultCount.append(strongCount);
+        resultCount.append('명 / ' + dateCount + '일');
+
+        if (filtered.length === 0) {
+          emptyState.hidden = false;
+          return;
+        }
+        emptyState.hidden = true;
+
+        const sortedDates = Array.from(grouped.keys()).sort();
+        const fragment = document.createDocumentFragment();
+
+        for (const date of sortedDates) {
+          const items = grouped.get(date);
+          const tbody = document.createElement('tbody');
+
+          const groupRow = document.createElement('tr');
+          groupRow.className = 'date-group-row';
+
+          const groupTh = document.createElement('th');
+          groupTh.colSpan = 4;
+          groupTh.scope = 'colgroup';
+
+          const headerInner = document.createElement('div');
+          headerInner.className = 'date-header-inner';
+
+          const dateLabel = document.createElement('span');
+          dateLabel.className = 'date-label';
+          const info = formatDateHeading(date);
+          dateLabel.append(info.text + ' ');
+
+          const weekdaySpan = document.createElement('span');
+          weekdaySpan.className = 'date-weekday' + (info.isWeekend ? ' is-weekend' : '');
+          weekdaySpan.textContent = info.weekday;
+          dateLabel.appendChild(weekdaySpan);
+
+          const countSpan = document.createElement('span');
+          countSpan.className = 'date-count';
+          countSpan.textContent = items.length + '명';
+
+          headerInner.appendChild(dateLabel);
+          headerInner.appendChild(countSpan);
+          groupTh.appendChild(headerInner);
+          groupRow.appendChild(groupTh);
+          tbody.appendChild(groupRow);
+
+          for (const item of items) {
+            const tr = document.createElement('tr');
+            tr.className = 'student-row';
+
+            const nameTh = document.createElement('th');
+            nameTh.scope = 'row';
+            nameTh.textContent = item.name;
+
+            const schoolTd = document.createElement('td');
+            schoolTd.appendChild(createBadge(item));
+
+            const typeTd = document.createElement('td');
+            typeTd.appendChild(createTypeCell(item));
+
+            const noteTd = document.createElement('td');
+            if (item.note) {
+              const noteSpan = document.createElement('span');
+              noteSpan.className = 'note-text';
+              noteSpan.textContent = item.note;
+              noteTd.appendChild(noteSpan);
+            } else {
+              noteTd.classList.add('is-empty-note');
+              const dash = document.createElement('span');
+              dash.className = 'note-muted';
+              dash.textContent = '—';
+              noteTd.appendChild(dash);
+            }
+
+            tr.appendChild(nameTh);
+            tr.appendChild(schoolTd);
+            tr.appendChild(typeTd);
+            tr.appendChild(noteTd);
+            tbody.appendChild(tr);
+          }
+
+          fragment.appendChild(tbody);
+        }
+
+        table.appendChild(fragment);
+      }
+
+      // Prevent unintended page reload and guard Korean IME composition on Enter
+      filterForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        render();
+      });
+
+      searchInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          if (event.isComposing || event.keyCode === 229) {
+            return;
+          }
+          render();
+        }
+      });
+
+      searchInput.addEventListener('input', render);
+      schoolFilter.addEventListener('change', render);
+      resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        schoolFilter.value = 'all';
+        render();
+        searchInput.focus();
+      });
+
+      populateSummaryAndFilters();
+      render();
+    })();
+  </script>
+</body>
+</html>
